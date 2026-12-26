@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spendly-v1'
+const CACHE_NAME = 'spendly-v2'
 
 // Assets to cache on install
 const STATIC_ASSETS = [

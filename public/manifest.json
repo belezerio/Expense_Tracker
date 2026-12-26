@@ -1,13 +1,13 @@
 {
   "name": "Spendly",
   "short_name": "Spendly",
-  "description": "Personal expense tracker with budget, splits & EMIs",
+  "description": "Personal expense tracker for bank balance, splits & EMIs",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07070f",
-  "theme_color": "#07070f",
+  "background_color": "#F5F6F8",
+  "theme_color": "#F5F6F8",
   "categories": ["finance", "productivity"],
   "icons": [
     {

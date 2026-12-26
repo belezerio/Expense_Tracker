@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, ArrowLeft, ShieldCheck, Split, CalendarClock, Wallet } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { BrandMark, inputCls, labelCls, btnPrimaryCls } from '../components/ui'
 
 const AuthPage = () => {
   const [mode, setMode] = useState('login') // 'login' | 'signup' | 'forgot'
@@ -33,11 +35,11 @@ const AuthPage = () => {
         if (formData.password.length < 6) throw new Error('Password must be at least 6 characters')
         const { error } = await signUp(formData.email, formData.password, formData.fullName)
         if (error) throw error
-        setMessage('Account created! You can now sign in.')
+        setMessage('Account created! Check your email or sign in now.')
       } else {
         const { error } = await resetPassword(formData.email)
         if (error) throw error
-        setMessage('Password reset link sent to your email!')
+        setMessage('Password reset link sent to your email.')
       }
     } catch (err) {
       setError(err.message)
@@ -54,190 +56,142 @@ const AuthPage = () => {
 
   const switchMode = (m) => { setMode(m); setError(''); setMessage('') }
 
-  const inputCls = `
-    w-full rounded-2xl px-4 py-3.5 text-sm text-white
-    placeholder-white/25 outline-none transition-all
-    caret-emerald-400
-  `
-
   return (
-    <div
-      className="min-h-screen flex text-white relative overflow-hidden"
-      style={{
-        fontFamily: "'DM Sans', system-ui, sans-serif",
-        background: 'linear-gradient(160deg, #07070f 0%, #0d0d1c 40%, #080812 100%)',
-        minHeight: '100dvh',
-      }}
-    >
-      {/* ── Ambient orbs ── */}
-      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
-        <div style={{ position: 'absolute', top: '-15%', left: '-10%', width: '70vw', height: '70vw', maxWidth: 600, maxHeight: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(52,211,153,0.07) 0%, transparent 65%)', filter: 'blur(50px)' }} />
-        <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '55vw', height: '55vw', maxWidth: 500, maxHeight: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 65%)', filter: 'blur(50px)' }} />
-        <div style={{ position: 'absolute', top: '40%', left: '40%', width: '40vw', height: '40vw', maxWidth: 350, maxHeight: 350, borderRadius: '50%', background: 'radial-gradient(circle, rgba(52,211,153,0.03) 0%, transparent 65%)', filter: 'blur(60px)' }} />
-      </div>
+    <div className="min-h-dvh flex bg-[#F5F6F8] text-slate-900">
+      {/* Desktop brand panel */}
+      <aside className="hidden lg:flex flex-col justify-between w-[48%] max-w-[600px] bg-slate-900 text-white p-12 xl:p-14 relative overflow-hidden">
+        {/* Subtle hairline grid texture */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+          }}
+        />
 
-      {/* ── Left Panel (desktop only) ── */}
-      <div
-        className="hidden lg:flex flex-col justify-between flex-1 p-14 relative overflow-hidden"
-        style={{
-          borderRight: '1px solid rgba(255,255,255,0.05)',
-          background: 'linear-gradient(160deg, rgba(12,16,24,0.8) 0%, rgba(8,10,18,0.9) 100%)',
-        }}
-      >
-        {/* Brand */}
-        <div className="flex items-center gap-3 relative z-10">
-          <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-xl"
-            style={{ background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)', color: '#07070f', boxShadow: '0 6px 24px rgba(52,211,153,0.35)' }}
-          >₹</div>
-          <span className="text-xl font-bold tracking-tight">Spendly</span>
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-lg shadow-sm">
+            ₹
+          </div>
+          <span className="text-lg font-bold tracking-tight">Spendly</span>
         </div>
 
-        {/* Tagline */}
-        <div className="relative z-10">
-          <h1 className="text-5xl xl:text-6xl font-black leading-[1.05] text-white/90 mb-6" style={{ letterSpacing: '-0.03em' }}>
-            Track every<br />
-            <span
-              className="italic"
-              style={{
-                background: 'linear-gradient(135deg, #34d399 0%, #6ee7b7 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >rupee.</span>
-          </h1>
-          <p className="text-white/35 text-base leading-relaxed max-w-xs">
-            Smart expense tracking that shows you where your money goes — and where it should.
-          </p>
+        <div className="relative z-10 space-y-6">
+          <div>
+            <h1 className="text-4xl xl:text-[44px] font-bold tracking-[-0.03em] leading-[1.12] text-white">
+              Your bank balance,
+              <br />
+              clearly tracked.
+            </h1>
+            <p className="text-slate-400 text-[15px] leading-relaxed mt-4 max-w-sm">
+              Keep your real bank balance up to date, log salary credits in one tap, split bills with friends, and stay ahead of EMIs.
+            </p>
+          </div>
 
-          {/* Feature pills */}
-          <div className="flex flex-wrap gap-2 mt-8">
-            {['Split bills', 'Track EMIs', 'Friend debts', 'Tag expenses'].map(f => (
-              <span
-                key={f}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full"
-                style={{ background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.15)', color: 'rgba(110,231,183,0.8)' }}
-              >{f}</span>
+          <div className="grid grid-cols-1 gap-3 pt-2 max-w-sm">
+            {[
+              { icon: Wallet, title: 'Live bank balance', desc: 'Carries across months automatically' },
+              { icon: Split, title: 'Effortless bill splits', desc: 'Track who owes you and settle in one tap' },
+              { icon: CalendarClock, title: 'EMI tracking', desc: 'Log monthly installments without missing a beat' },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div
+                key={title}
+                className="flex items-start gap-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.07] px-4 py-3.5"
+              >
+                <div className="w-9 h-9 rounded-xl bg-white/[0.08] text-white flex items-center justify-center shrink-0">
+                  <Icon size={17} strokeWidth={2} />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">{title}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{desc}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="flex items-center gap-10 relative z-10">
-          {[['₹15k+', 'Tracked'], ['4.9★', 'Rating'], ['100%', 'Private']].map(([val, label], i) => (
-            <div key={i} className="flex items-center gap-10">
-              <div className="flex flex-col gap-1">
-                <strong className="text-2xl font-black" style={{ background: 'linear-gradient(135deg, #34d399, #6ee7b7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{val}</strong>
-                <span className="text-white/30 text-[10px] uppercase tracking-[0.2em] font-semibold">{label}</span>
-              </div>
-              {i < 2 && <div className="w-px h-8" style={{ background: 'rgba(255,255,255,0.08)' }} />}
-            </div>
-          ))}
+        <div className="relative z-10 flex items-center gap-2 text-xs text-slate-400">
+          <ShieldCheck size={15} className="text-slate-300" />
+          <span>Private by default. Built for iPhone, Android & desktop.</span>
         </div>
-      </div>
+      </aside>
 
-      {/* ── Right Panel / Auth Form ── */}
-      <div className="relative z-10 flex-1 lg:max-w-[480px] flex items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-sm">
-
+      {/* Right auth form */}
+      <main className="flex-1 flex items-center justify-center px-5 py-10 safe-top safe-bottom">
+        <div className="w-full max-w-[400px]">
           {/* Mobile brand */}
           <div className="flex items-center justify-center gap-2.5 mb-8 lg:hidden">
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-lg"
-              style={{ background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)', color: '#07070f', boxShadow: '0 4px 16px rgba(52,211,153,0.3)' }}
-            >₹</div>
-            <span className="text-lg font-bold tracking-tight">Spendly</span>
+            <BrandMark size="md" />
+            <span className="text-xl font-bold tracking-tight text-slate-900">Spendly</span>
           </div>
 
-          {/* Glass card */}
-          <div
-            className="rounded-3xl p-6 sm:p-7"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)',
-              backdropFilter: 'blur(40px)',
-              WebkitBackdropFilter: 'blur(40px)',
-              border: '1px solid rgba(255,255,255,0.09)',
-              boxShadow: '0 24px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)',
-            }}
-          >
+          {/* Card */}
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 sm:p-8">
+            {mode !== 'forgot' ? (
+              <>
+                <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 mb-6">
+                  {[['login', 'Sign in'], ['signup', 'Create account']].map(([m, label]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => switchMode(m)}
+                      className={`py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                        mode === m
+                          ? 'bg-white text-slate-900 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
 
-            {/* Mode Tabs */}
-            {mode !== 'forgot' && (
-              <div
-                className="flex p-1 rounded-2xl mb-6"
-                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)' }}
-              >
-                {[['login', 'Sign In'], ['signup', 'Sign Up']].map(([m, label]) => (
-                  <button
-                    key={m}
-                    onClick={() => switchMode(m)}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200"
-                    style={mode === m
-                      ? { background: 'rgba(255,255,255,0.1)', color: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.2)' }
-                      : { color: 'rgba(255,255,255,0.35)' }
-                    }
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Forgot Password Header */}
-            {mode === 'forgot' && (
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">
+                    {mode === 'login' ? 'Welcome back' : 'Get started'}
+                  </h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    {mode === 'login'
+                      ? 'Sign in to view your balance and expenses.'
+                      : 'Create your account in a few seconds.'}
+                  </p>
+                </div>
+              </>
+            ) : (
               <div className="mb-6">
                 <button
+                  type="button"
                   onClick={() => switchMode('login')}
-                  className="text-emerald-400 text-sm mb-5 flex items-center gap-1.5 font-semibold hover:opacity-70 transition-opacity"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 mb-5 transition-colors"
                 >
-                  ← Back to Sign In
+                  <ArrowLeft size={16} />
+                  Back to sign in
                 </button>
-                <h2 className="text-2xl font-black mb-1" style={{ letterSpacing: '-0.02em' }}>Reset Password</h2>
-                <p className="text-white/35 text-sm">We'll send a reset link to your email</p>
+                <h2 className="text-2xl font-bold tracking-[-0.02em] text-slate-900">Reset password</h2>
+                <p className="text-sm text-slate-500 mt-1">We'll email you a link to set a new password.</p>
               </div>
             )}
 
-            {/* Login/Signup title */}
-            {mode !== 'forgot' && (
-              <div className="mb-6">
-                <h2 className="text-2xl font-black" style={{ letterSpacing: '-0.02em' }}>
-                  {mode === 'login' ? 'Welcome back' : 'Create account'}
-                </h2>
-                <p className="text-white/35 text-sm mt-1">
-                  {mode === 'login' ? 'Sign in to your Spendly account' : 'Start tracking your expenses'}
-                </p>
-              </div>
-            )}
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-
+            <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em] mb-2 block">Full Name</label>
+                  <label className={labelCls}>Full name</label>
                   <input
                     type="text"
                     name="fullName"
-                    placeholder="John Doe"
+                    placeholder="Yash Kumar"
                     value={formData.fullName}
                     onChange={handleChange}
                     required
                     autoComplete="name"
                     className={inputCls}
-                    style={{
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      fontSize: '16px',
-                    }}
-                    onFocus={e => { e.target.style.borderColor = 'rgba(52,211,153,0.5)'; e.target.style.background = 'rgba(52,211,153,0.04)' }}
-                    onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.1)'; e.target.style.background = 'rgba(255,255,255,0.06)' }}
                   />
                 </div>
               )}
 
               <div>
-                <label className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em] mb-2 block">Email</label>
+                <label className={labelCls}>Email</label>
                 <input
                   type="email"
                   name="email"
@@ -248,27 +202,20 @@ const AuthPage = () => {
                   autoComplete="email"
                   inputMode="email"
                   className={inputCls}
-                  style={{
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    fontSize: '16px',
-                  }}
-                  onFocus={e => { e.target.style.borderColor = 'rgba(52,211,153,0.5)'; e.target.style.background = 'rgba(52,211,153,0.04)' }}
-                  onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.1)'; e.target.style.background = 'rgba(255,255,255,0.06)' }}
                 />
               </div>
 
               {mode !== 'forgot' && (
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em]">Password</label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className={`${labelCls} mb-0`}>Password</label>
                     {mode === 'login' && (
                       <button
                         type="button"
                         onClick={() => switchMode('forgot')}
-                        className="text-emerald-400 text-xs font-semibold hover:opacity-70 transition-opacity"
+                        className="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
                       >
-                        Forgot?
+                        Forgot password?
                       </button>
                     )}
                   </div>
@@ -276,27 +223,20 @@ const AuthPage = () => {
                     <input
                       type={showPass ? 'text' : 'password'}
                       name="password"
-                      placeholder="••••••••"
+                      placeholder="Enter your password"
                       value={formData.password}
                       onChange={handleChange}
                       required
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                      className={`${inputCls} pr-12`}
-                      style={{
-                        background: 'rgba(255,255,255,0.06)',
-                        border: '1px solid rgba(255,255,255,0.1)',
-                        fontSize: '16px',
-                      }}
-                      onFocus={e => { e.target.style.borderColor = 'rgba(52,211,153,0.5)'; e.target.style.background = 'rgba(52,211,153,0.04)' }}
-                      onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.1)'; e.target.style.background = 'rgba(255,255,255,0.06)' }}
+                      className={`${inputCls} pr-11`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass(p => !p)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-xl text-white/30 hover:text-white/60 transition-all"
-                      style={{ background: 'rgba(255,255,255,0.05)' }}
+                      aria-label={showPass ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
                     >
-                      {showPass ? '🙈' : '👁'}
+                      {showPass ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
                   </div>
                 </div>
@@ -304,84 +244,55 @@ const AuthPage = () => {
 
               {mode === 'signup' && (
                 <div>
-                  <label className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em] mb-2 block">Confirm Password</label>
+                  <label className={labelCls}>Confirm password</label>
                   <input
                     type="password"
                     name="confirmPassword"
-                    placeholder="••••••••"
+                    placeholder="Re-enter your password"
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     required
                     autoComplete="new-password"
                     className={inputCls}
-                    style={{
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      fontSize: '16px',
-                    }}
-                    onFocus={e => { e.target.style.borderColor = 'rgba(52,211,153,0.5)'; e.target.style.background = 'rgba(52,211,153,0.04)' }}
-                    onBlur={e => { e.target.style.borderColor = 'rgba(255,255,255,0.1)'; e.target.style.background = 'rgba(255,255,255,0.06)' }}
                   />
                 </div>
               )}
 
-              {/* Error / Success */}
               {error && (
-                <div
-                  className="rounded-2xl px-4 py-3 text-sm leading-snug font-medium"
-                  style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', color: '#f87171' }}
-                >
+                <div className="rounded-xl bg-red-50 border border-red-200/80 px-3.5 py-2.5 text-sm text-red-700 font-medium">
                   {error}
                 </div>
               )}
+
               {message && (
-                <div
-                  className="rounded-2xl px-4 py-3 text-sm leading-snug font-medium"
-                  style={{ background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.2)', color: '#34d399' }}
-                >
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200/80 px-3.5 py-2.5 text-sm text-emerald-700 font-medium">
                   {message}
                 </div>
               )}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="mt-1 w-full py-4 font-bold text-sm rounded-2xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                style={{
-                  background: 'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
-                  color: '#07070f',
-                  boxShadow: '0 6px 24px rgba(52,211,153,0.3)',
-                  fontSize: '15px',
-                }}
-              >
-                {loading && <span className="w-4 h-4 border-2 border-[#07070f]/30 border-t-[#07070f] rounded-full animate-spin" />}
-                {mode === 'login' && 'Sign In'}
-                {mode === 'signup' && 'Create Account'}
-                {mode === 'forgot' && 'Send Reset Link'}
+              <button type="submit" disabled={loading} className={`${btnPrimaryCls} mt-2`}>
+                {loading && (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                )}
+                {mode === 'login' && 'Sign in'}
+                {mode === 'signup' && 'Create account'}
+                {mode === 'forgot' && 'Send reset link'}
               </button>
             </form>
 
-            {/* Google */}
             {mode !== 'forgot' && (
               <>
                 <div className="flex items-center gap-3 my-5">
-                  <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
-                  <span className="text-white/25 text-xs font-medium">or continue with</span>
-                  <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
+                  <div className="flex-1 h-px bg-slate-200" />
+                  <span className="text-xs font-medium text-slate-400">or</span>
+                  <div className="flex-1 h-px bg-slate-200" />
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleGoogle}
                   disabled={loading}
-                  className="w-full py-3.5 text-sm font-semibold rounded-2xl transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    color: 'rgba(255,255,255,0.8)',
-                  }}
-                  onMouseEnter={e => { e.target.style.background = 'rgba(255,255,255,0.09)'; e.target.style.borderColor = 'rgba(255,255,255,0.18)' }}
-                  onMouseLeave={e => { e.target.style.background = 'rgba(255,255,255,0.05)'; e.target.style.borderColor = 'rgba(255,255,255,0.1)' }}
+                  className="w-full py-3 bg-white hover:bg-slate-50 active:scale-[0.985] border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 transition-all disabled:opacity-50 flex items-center justify-center gap-2.5"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -395,15 +306,11 @@ const AuthPage = () => {
             )}
           </div>
 
-          {/* Footer note */}
-          <p className="text-center text-white/20 text-xs mt-5 leading-relaxed">
-            By continuing, you agree to our{' '}
-            <span className="text-emerald-400/60 hover:text-emerald-400 cursor-pointer transition-colors">Terms</span>
-            {' '}&amp;{' '}
-            <span className="text-emerald-400/60 hover:text-emerald-400 cursor-pointer transition-colors">Privacy Policy</span>
+          <p className="text-center text-xs text-slate-400 mt-5">
+            Personal finance tracking made simple.
           </p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

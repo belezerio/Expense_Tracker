@@ -4,7 +4,98 @@ const now = new Date()
 export const currentMonth = now.getMonth() + 1
 export const currentYear  = now.getFullYear()
 
-// ─── Budget ──────────────────────────────────────────────────
+// ─── Helpers ─────────────────────────────────────────────────
+const fetchAllRows = async (table, selectCols, userId) => {
+  const PAGE = 1000
+  let from = 0
+  let all = []
+  while (true) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(selectCols)
+      .eq('user_id', userId)
+      .range(from, from + PAGE - 1)
+    if (error) return { data: [], error }
+    if (!data || data.length === 0) break
+    all = all.concat(data)
+    if (data.length < PAGE) break
+    from += PAGE
+  }
+  return { data: all, error: null }
+}
+
+export const computeLedgerTotals = async (userId) => {
+  const [txnRes, winRes] = await Promise.all([
+    fetchAllRows('transactions', 'total_amount, my_amount', userId),
+    fetchAllRows('winnings', 'amount', userId),
+  ])
+  if (txnRes.error) return { allIncome: 0, allSpend: 0, allTimeNet: 0, error: txnRes.error }
+  if (winRes.error) return { allIncome: 0, allSpend: 0, allTimeNet: 0, error: winRes.error }
+
+  const allIncome = (winRes.data ?? []).reduce((s, w) => s + Number(w.amount || 0), 0)
+  const allSpend = (txnRes.data ?? []).reduce((s, t) => {
+    const myAmt = Number(t.my_amount || 0)
+    if (myAmt < 0) return s + myAmt
+    return s + Number(t.total_amount || 0)
+  }, 0)
+
+  return { allIncome, allSpend, allTimeNet: allIncome - allSpend, error: null }
+}
+
+// Persistent Bank Balance (offset stored in auth user_metadata — zero schema changes,
+// immune to clock skew, carries across months automatically).
+// Formula: currentBalance = bank_balance_offset + (allWinnings - allTransactionsSpend)
+export const getBankBalanceSnapshot = async (user) => {
+  if (!user) {
+    return { isConfigured: false, currentBalance: null, offset: null, allIncome: 0, allSpend: 0, allTimeNet: 0, updatedAt: null, error: null }
+  }
+  const { allIncome, allSpend, allTimeNet, error } = await computeLedgerTotals(user.id)
+  if (error) {
+    return { isConfigured: false, currentBalance: null, offset: null, allIncome: 0, allSpend: 0, allTimeNet: 0, updatedAt: null, error }
+  }
+  const rawOffset = user.user_metadata?.bank_balance_offset
+  const hasOffset = typeof rawOffset === 'number' && Number.isFinite(rawOffset)
+  const offset = hasOffset ? rawOffset : null
+  const updatedAt = user.user_metadata?.bank_balance_updated_at || null
+
+  return {
+    isConfigured: hasOffset,
+    currentBalance: hasOffset ? offset + allTimeNet : null,
+    offset,
+    allIncome,
+    allSpend,
+    allTimeNet,
+    updatedAt,
+    error: null,
+  }
+}
+
+export const setBankBalance = async (userId, desiredBalance) => {
+  const { allTimeNet, error: ledgerError } = await computeLedgerTotals(userId)
+  if (ledgerError) return { data: null, error: ledgerError }
+
+  const target = Number(desiredBalance)
+  if (!Number.isFinite(target)) {
+    return { data: null, error: new Error('Invalid balance amount') }
+  }
+
+  const offset = target - allTimeNet
+  const updatedAt = new Date().toISOString()
+
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      bank_balance_offset: offset,
+      bank_balance_updated_at: updatedAt,
+    },
+  })
+
+  return {
+    data: error ? null : { offset, currentBalance: target, updatedAt, user: data?.user },
+    error,
+  }
+}
+
+// ─── Budget (legacy monthly fallback) ────────────────────────
 export const getBudget = async (userId, month = currentMonth, year = currentYear) => {
   const { data, error } = await supabase
     .from('budgets').select('*')
@@ -28,7 +119,7 @@ export const getTags = async (userId) => {
   return { data: data ?? [], error }
 }
 
-export const createTag = async (userId, name, color = '#6ee7b7') => {
+export const createTag = async (userId, name, color = '#2563EB') => {
   const { data, error } = await supabase
     .from('tags').insert({ user_id: userId, name: name.trim(), color })
     .select().single()
@@ -283,10 +374,19 @@ export const getWinnings = async (userId, month = currentMonth, year = currentYe
   return { data: data ?? [], error }
 }
 
-export const addWinning = async (userId, title, amount) => {
+export const getRecentWinnings = async (userId, limit = 15) => {
+  const { data, error } = await supabase
+    .from('winnings').select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return { data: data ?? [], error }
+}
+
+export const addWinning = async (userId, title, amount, month = currentMonth, year = currentYear) => {
   const { data, error } = await supabase
     .from('winnings')
-    .insert({ user_id: userId, title, amount, month: currentMonth, year: currentYear })
+    .insert({ user_id: userId, title, amount, month, year })
     .select().single()
   return { data, error }
 }

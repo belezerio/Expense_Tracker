@@ -6,8 +6,9 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090f] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-emerald-400/20 border-t-emerald-400 rounded-full animate-spin" />
+      <div className="min-h-dvh bg-[#F5F6F8] flex flex-col items-center justify-center gap-3">
+        <div className="w-7 h-7 border-[2.5px] border-slate-200 border-t-slate-900 rounded-full animate-spin" />
+        <p className="text-xs font-medium text-slate-400">Loading Spendly…</p>
       </div>
     )
   }
