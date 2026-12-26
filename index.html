@@ -2,13 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>expense-tracker</title>
-    <script type="module" crossorigin src="/assets/index-DuVrkhg-.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BEsO37PO.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary -->
+    <title>Spendly</title>
+    <meta name="description" content="Personal expense tracker for bank balance, splits & EMIs" />
+    <meta name="theme-color" content="#F5F6F8" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- PWA / Install -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+
+    <!-- Apple / iOS -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Spendly" />
+
+    <!-- Android splash / status bar -->
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Spendly" />
+    <meta property="og:description" content="Clean personal expense tracker for bank balance, splits & EMIs" />
+    <meta property="og:type" content="website" />
+    <script type="module" crossorigin src="/assets/index-BB9qWgfh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B8Cqoud3.css">
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- Register Service Worker -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW registered:', reg.scope))
+            .catch(err => console.log('SW error:', err))
+        })
+      }
+    </script>
   </body>
 </html>
